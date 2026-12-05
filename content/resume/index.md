@@ -7,12 +7,18 @@ title: YANG QIA
 ---
 
 **NocoBase Co., Ltd.**  
-_2023.04-Present_ _Full Stack Engineer_
+_2023.04-Present_ _Software Engineer_
 
 _Projects_
 
-<a href="https://nocobase.com" target="_blank">NocoBase</a>
+<a href="https://nocobase.com" target="_blank">NocoBase 3</a>
 
+- NocoBase Core
+- NocoBase Studio
+
+<a href="https://nocode.nocobase.com" target="_blank">NocoBase 2</a>
+
+- AI employees.
 - Authentication.
 - Data visualization.
 - Localization.
