@@ -1,4 +1,76 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Posts on 沉海记</title><link>https://qqqy.dev/posts/</link><description>Recent content in Posts on 沉海记</description><generator>Hugo -- gohugo.io</generator><language>en-US</language><lastBuildDate>Fri, 10 May 2024 00:00:00 +0000</lastBuildDate><atom:link href="https://qqqy.dev/posts/index.xml" rel="self" type="application/rss+xml"/><item><title>回顾在 NocoBase 远程工作这一年</title><link>https://qqqy.dev/%E5%9B%9E%E9%A1%BE%E5%9C%A8-nocobase-%E8%BF%9C%E7%A8%8B%E5%B7%A5%E4%BD%9C%E8%BF%99%E4%B8%80%E5%B9%B4/</link><pubDate>Fri, 10 May 2024 00:00:00 +0000</pubDate><guid>https://qqqy.dev/%E5%9B%9E%E9%A1%BE%E5%9C%A8-nocobase-%E8%BF%9C%E7%A8%8B%E5%B7%A5%E4%BD%9C%E8%BF%99%E4%B8%80%E5%B9%B4/</guid><description>&lt;blockquote>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Posts on 沉海记</title><link>https://qqqy.dev/posts/</link><description>Recent content in Posts on 沉海记</description><generator>Hugo -- gohugo.io</generator><language>en-US</language><lastBuildDate>Sun, 06 Dec 2026 01:18:00 +0800</lastBuildDate><atom:link href="https://qqqy.dev/posts/index.xml" rel="self" type="application/rss+xml"/><item><title>I haven't written a line of code this year: what worked and what broke</title><link>https://qqqy.dev/i-havent-written-a-line-of-code-this-year-what-worked-and-what-broke/</link><pubDate>Sun, 06 Dec 2026 01:18:00 +0800</pubDate><guid>https://qqqy.dev/i-havent-written-a-line-of-code-this-year-what-worked-and-what-broke/</guid><description>&lt;p>I haven&amp;rsquo;t written a single line of code by hand this year.&lt;/p>
+&lt;p>Most days now, I describe what I want to build, sign off on a plan, and let a group of agents work through the issues in parallel. Plenty of days, I get everything done from my phone without opening my laptop.&lt;/p>
+&lt;p>Three months ago, we started building a platform to coordinate those agents. The first version took a week. Getting it to work reliably took another two months.&lt;/p>
+&lt;p>Writing code turned out to be the easy part. Here is what actually broke—and what we changed.&lt;/p>
+&lt;hr>
+&lt;h2 id="how-i-got-here">How I got here&lt;/h2>
+&lt;p>For the past few years, I worked on NocoBase, a no-code platform. This year, AI forced us to rethink the whole product. Our honest take was that traditional no-code platforms probably won&amp;rsquo;t be widely needed anymore.&lt;/p>
+&lt;p>Three months ago, we started building NocoBase 3. The short version: every new application repeats the same plumbing—stack choices, auth, SSO, permissions, notifications, and approvals. Ask an AI to build those from scratch and it invents a different design every time. We wanted to stop agents from reinventing the plumbing every time they built an application.&lt;/p>
+&lt;p>Early on, we used NocoBase 3 to help Sungrow, a large multinational company, replace their legacy Excel-based workflows. Having agents write code made us much faster, yet as the system grew, incoming requests still swamped our tiny team.&lt;/p>
+&lt;p>So we threw together a simple ticket system. Their PMs filed tickets directly. Our agents picked them up, analyzed the requirements, and wrote the code, while humans only stepped in for final acceptance. That cut out the game of telephone between people and agents—and let agents work asynchronously, even while we slept.&lt;/p>
+&lt;p>That experiment made one thing obvious: a base framework isn&amp;rsquo;t enough. Teams need a shared place to coordinate multiple agents from design and coding through preview, testing, and release. Inspired by Multica, we started building NocoBase Studio. Our goal from day one was to bootstrap it—to use Studio to build itself.&lt;/p>
+&lt;hr>
+&lt;h2 id="burying-my-talent-in-yesterday-and-a-week-of-spinning-fans">&amp;ldquo;Burying my talent in yesterday,&amp;rdquo; and a week of spinning fans&lt;/h2>
+&lt;p>Sitting down to build Studio, I felt excited—and unexpectedly sad.&lt;/p>
+&lt;p>Right around then, a DeepSeek engineer published an essay that made the rounds: &lt;em>I Had to Bury My Talent in Yesterday&lt;/em>. It hit close to home. I started coding as a kid, typing programs line by line out of textbooks, and always figured I&amp;rsquo;d keep writing code until I grew old. I hadn&amp;rsquo;t expected that making software easier to build would make me miss writing it so much. The long nights hunting down a stubborn bug—and the rush when it finally clicks—are gone. For now, my background in architecture and system design still lets me steer the agents, though who knows how long even that lasts. The world moves on either way. All I can do is accept it and bury my talent in yesterday, too.&lt;/p>
+&lt;p>With that running through my head, I built v1 of Studio purely through vibe coding—on top of our own framework, talking directly to Claude Code.&lt;/p>
+&lt;p>Studio wasn&amp;rsquo;t a trivial app. I spent the whole time checking what the agents produced, verifying details, and pulling them back when they drifted. For a full week I barely stopped. Claude Code kept around 10 sub-agents running in parallel, burning 2 to 5 billion tokens a day across all those sessions, and kept grinding while I slept. My first-gen Apple Silicon MacBook Pro sat pinned at 100% CPU the entire time. Its fans probably spun more in that one week than in the previous four years combined.&lt;/p>
+&lt;p>At the end of the week, I deployed v1 to our team server. With Claude Opus 5.5 doing the heavy lifting, how much of the system already worked after seven days was startling—before, this would have taken us months.&lt;/p>
+&lt;p>Actually using it every day was another story. The next two months went into fixing everything that broke.&lt;/p>
+&lt;hr>
+&lt;h2 id="dropping-fixed-workflows-for-a-lead-agent">Dropping fixed workflows for a Lead Agent&lt;/h2>
+&lt;p>In v1, I designed Studio like a conventional engineering tool where humans stay in control at every step. I built a configurable state machine so you could pick exactly which stages required a human to sign off.&lt;/p>
+&lt;p>In practice, that killed throughput. Agents constantly stalled waiting for someone to approve the next step. Put a human in the critical path and &amp;ldquo;parallel multi-agent work&amp;rdquo; falls apart—your concurrency drops to however many issues one person can babysit at once.&lt;/p>
+&lt;p>So we ripped out the fixed workflow and introduced a &lt;strong>Lead Agent&lt;/strong>. Instead of hard-coded transitions, we steer the process with skills and prompts. The Lead Agent matches each step to whichever specialist agent is best suited for it:&lt;/p>
+&lt;ol>
+&lt;li>The Lead Agent picks an agent to draft a technical plan.&lt;/li>
+&lt;li>Based on complexity, it decides whether the plan needs the issue owner&amp;rsquo;s sign-off.&lt;/li>
+&lt;li>If not, it moves straight into implementation, followed by automated code review.&lt;/li>
+&lt;li>Once review passes, it posts a delivery report for final human acceptance.&lt;/li>
+&lt;/ol>
+&lt;p>To balance cost and quality, we route different stages to different models:&lt;/p>
+&lt;ul>
+&lt;li>&lt;strong>Design &amp;amp; code review:&lt;/strong> GPT 6.2 Astra or Claude Opus 5.5&lt;/li>
+&lt;li>&lt;strong>Implementation:&lt;/strong> GPT 6.2 Sol&lt;/li>
+&lt;li>&lt;strong>Frontend UI:&lt;/strong> mostly Claude Opus 5.5&lt;/li>
+&lt;/ul>
+&lt;p>We also noticed that small jobs—fixing a minor bug or tweaking copy—don&amp;rsquo;t need a full multi-stage pipeline. So we added skill-based custom workflows so lightweight tasks can take a shorter path.&lt;/p>
+&lt;hr>
+&lt;h2 id="handoff-drift-and-speeding-up-the-toolchain">Handoff drift, and speeding up the toolchain&lt;/h2>
+&lt;p>Once the team started trying Studio, the feedback was blunt: compared to running a local agent directly, tasks in Studio took longer, burned more tokens, and came out worse.&lt;/p>
+&lt;p>Two things were behind it.&lt;/p>
+&lt;p>&lt;strong>First, context fell apart across handoffs.&lt;/strong> In Studio, the Lead Agent hands steps across multiple worker agents, which naturally bloats context. Early on, we summarized and compressed context at each handoff. On long-running issues, requirements drifted a little more every time they were paraphrased. Whenever a human dropped in a new instruction mid-task, the next agent would fixate on the latest comment and lose track of earlier constraints.&lt;/p>
+&lt;p>Three changes fixed most of this:&lt;/p>
+&lt;ul>
+&lt;li>Wake the Lead Agent less often so the worker agent can stay on the job uninterrupted.&lt;/li>
+&lt;li>Stop summarizing at handoffs. Pass raw comment and attachment IDs and direct references—no paraphrasing, no editorializing.&lt;/li>
+&lt;li>Maintain a &lt;strong>living spec&lt;/strong> that tracks evolving requirements and gives incoming agents a single source of truth.&lt;/li>
+&lt;/ul>
+&lt;p>&lt;strong>Second, our own toolchain was slowing the loop down.&lt;/strong> Autonomous agents live in a tight edit–build–lint–test cycle, and our checks were regularly hitting memory limits and dragging out every turn. Upgrading the base framework from TypeScript 6 to TypeScript 7 and swapping ESLint for Oxlint cut full-repo type-aware linting from 2–3 minutes down to about 5 seconds, and brought warm frontend typechecks down to ~1 second with under 1 GB of memory. That sped up every agent run and let each runner handle more concurrent issues.&lt;/p>
+&lt;hr>
+&lt;h2 id="multiple-runners-and-disk-exhaustion">Multiple runners and disk exhaustion&lt;/h2>
+&lt;p>Unlike tools like Multica, Studio lets different agents on different runner machines work on the same issue—and if one runner goes down, another can take over.&lt;/p>
+&lt;p>That flexibility came with two very practical operational headaches:&lt;/p>
+&lt;ul>
+&lt;li>&lt;strong>Runner affinity:&lt;/strong> Even though an issue can fail over to another machine, we schedule its steps back onto the same runner whenever possible. Staying in the same working directory saves us from re-cloning the repo and reinstalling dependencies over and over.&lt;/li>
+&lt;li>&lt;strong>&lt;code>node_modules&lt;/code> eating the disk:&lt;/strong> Because our framework is built on Node.js, per-issue dependency folders blow up fast. We put three guardrails in place: delete workspaces as soon as an issue finishes, periodically prune &lt;code>node_modules&lt;/code> and other regenerable artifacts from idle directories, and enforce a free-space floor—once a runner hits the limit, it stops claiming new jobs before the disk fills up and takes the machine down.&lt;/li>
+&lt;/ul>
+&lt;hr>
+&lt;h2 id="going-yolo-on-permissions-isolating-the-environment">Going YOLO on permissions, isolating the environment&lt;/h2>
+&lt;p>Early on, we locked down what agents were allowed to run. It backfired for the same reason fixed workflows did: agents kept pausing to ask for permission and never got up to speed.&lt;/p>
+&lt;p>Eventually we opened permissions up and let agents run in YOLO mode. Instead of gating commands in software, we moved safety to the infrastructure layer: runners live in isolated containers or VMs with strict inbound and outbound port restrictions. Agents get more freedom to operate, while we limit the blast radius at the infrastructure level.&lt;/p>
+&lt;hr>
+&lt;h2 id="performance-architecture-and-test-bloat">Performance, architecture, and test bloat&lt;/h2>
+&lt;p>Today&amp;rsquo;s models are good at getting features working. Performance and complex architecture are another story. During rapid early iteration you rarely notice; once you hit production and real data accumulates, all of it surfaces at once.&lt;/p>
+&lt;p>We kept running into the same patterns: querying inside a loop instead of batching, reusing one kitchen-sink endpoint that returns every field when a view only needs one, and stacking real-time WebSockets on top of fallback polling until request counts multiplied. Once features settled down, I went back and optimized almost every page, then wrote those lessons back into our base framework as skills.&lt;/p>
+&lt;p>We also added a Quality module to Studio to run post-hoc checks on projects and completed issues—covering security, performance, and permissions—to catch systemic issues that slip past feature work.&lt;/p>
+&lt;p>Automated tests became a headache of their own. Agents happily write plenty of tests, yet over time the suite turns into a black box. They regularly generate noisy, low-value checks—asserting static copy, or verifying that a deleted feature stays deleted. Some tests drag down CI; E2E suites get flaky. Every so often, we still have to step in and prune the test suite by hand.&lt;/p>
+&lt;hr>
+&lt;h2 id="where-things-stand-today">Where things stand today&lt;/h2>
+&lt;p>Two months in, Studio is stable enough that I use it every day to build itself, and we&amp;rsquo;re still refining it.&lt;/p>
+&lt;p>I used to think that once AI could write good enough code, most of the hard parts of software development would fade away. Instead, the bottlenecks just moved. Writing code got cheap. Coordinating work, preserving intent, managing complexity, and verifying that a system actually holds up in production did not.&lt;/p>
+&lt;p>I spend far less time typing code now, and no less time thinking about software.&lt;/p>
+&lt;p>And sometimes, I still miss the keyboard.&lt;/p></description></item><item><title>回顾在 NocoBase 远程工作这一年</title><link>https://qqqy.dev/%E5%9B%9E%E9%A1%BE%E5%9C%A8-nocobase-%E8%BF%9C%E7%A8%8B%E5%B7%A5%E4%BD%9C%E8%BF%99%E4%B8%80%E5%B9%B4/</link><pubDate>Fri, 10 May 2024 00:00:00 +0000</pubDate><guid>https://qqqy.dev/%E5%9B%9E%E9%A1%BE%E5%9C%A8-nocobase-%E8%BF%9C%E7%A8%8B%E5%B7%A5%E4%BD%9C%E8%BF%99%E4%B8%80%E5%B9%B4/</guid><description>&lt;blockquote>
 &lt;p>本来我计划在入职一周年的时候写这篇文章，但是由于那段时间，我们正忙于发布 NocoBase 1.0 版本，所以这篇文章写的稍晚了一些。值得高兴的时候，1.0 版本在上个月底终于发布了，虽然过程磕磕绊绊，但好在是跟用户见面了。在此之前，我们已经将发布时间推迟了好几次。借此机会，也想回顾一下在 NocoBase 远程工作的这一年。&lt;/p>
 &lt;/blockquote>
 &lt;h1 id="nocobase-介绍">NocoBase 介绍&lt;/h1>
