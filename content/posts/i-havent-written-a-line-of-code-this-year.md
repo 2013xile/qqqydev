@@ -37,7 +37,7 @@ Right around then, a DeepSeek engineer published an essay that made the rounds: 
 
 With that running through my head, I built v1 of Studio purely through vibe coding—on top of our own framework, talking directly to Claude Code.
 
-Studio wasn't a trivial app. I spent the whole time checking what the agents produced, verifying details, and pulling them back when they drifted. For a full week I barely stopped. Claude Code kept around 10 sub-agents running in parallel, burning 2 to 5 billion tokens a day across all those sessions, and kept grinding while I slept. My first-gen Apple Silicon MacBook Pro sat pinned at 100% CPU the entire time. Its fans probably spun more in that one week than in the previous four years combined.
+Studio wasn't a trivial app. I spent the whole time checking what the agents produced, verifying details, and pulling them back when they drifted. For a full week I barely stopped. Claude Code kept around 10 sub-agents running in parallel, burning up to 2.5 billion tokens a day across all those sessions, and kept grinding while I slept. My first-gen Apple Silicon MacBook Pro sat pinned at 100% CPU the entire time. Its fans probably spun more in that one week than in the previous four years combined.
 
 At the end of the week, I deployed v1 to our team server. With Claude Opus 5.5 doing the heavy lifting, how much of the system already worked after seven days was startling—before, this would have taken us months.
 
